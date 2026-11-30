@@ -1,6 +1,13 @@
 {
-  "versao": "1.3.0",
+  "versao": "1.3.1",
   "novidades": [
+    {
+      "versao": "1.3.1",
+      "data": "2026-11-30",
+      "itens": [
+        "Filtro de mês removido: a lista mostra todos os processos, com o filtro de empresa e a busca. O app lembra a última empresa consultada."
+      ]
+    },
     {
       "versao": "1.3.0",
       "data": "2026-11-30",
