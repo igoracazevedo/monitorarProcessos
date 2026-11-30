@@ -1,6 +1,13 @@
 {
-  "versao": "1.6.0",
+  "versao": "1.6.1",
   "novidades": [
+    {
+      "versao": "1.6.1",
+      "data": "2026-11-30",
+      "itens": [
+        "Ícone novo do app: squircle azul-marinho com borda laranja, documento e lupa."
+      ]
+    },
     {
       "versao": "1.6.0",
       "data": "2026-11-30",
