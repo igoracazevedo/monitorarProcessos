@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -179,12 +179,18 @@ html:not(.dark):not(.dark-theme) .bg-slate-100 {
    brilhos, cartões de vidro e destaque verde-limão. Ativo só no modo escuro,
    pela classe .tema-moderno no <html> (aplicarTema liga e desliga junto).
    ===================================================================== */
+/* navegação em pílula flutuante (padrão Acompanhamento SC) */
+.nav-flutuante {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 55%, rgba(255, 255, 255, 0.86) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(30px) saturate(220%);
+  backdrop-filter: blur(30px) saturate(220%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 14px 36px rgba(0, 0, 0, 0.32);
+}
 html.tema-moderno { --moderno-limao: #c8ff1a; color-scheme: dark; }
-
-/* cabeçalho no modo claro: textos e ícones escuros, legíveis sobre a folha clara */
-html:not(.dark) header button { color: #0f172a; }
-html:not(.dark) header button:hover { background-color: rgba(15, 23, 42, 0.08); }
-html:not(.dark) #userPillNome { color: #0f172a; background-color: rgba(15, 23, 42, 0.07); }
+.tema-moderno .nav-flutuante { background: rgba(20, 27, 46, 0.92) !important; border: 1px solid rgba(255, 255, 255, 0.14); }
+.tema-moderno .text-\[\#000d3c\] { color: #f4f4f2 !important; }
+.tema-moderno .text-\[\#000d3c\]\/70 { color: #8c93a6 !important; }
 html.tema-moderno, html.tema-moderno body, .tema-moderno .dark\:bg-\[\#0b1120\] {
   background-color: #0d1424 !important;
   background-image:
@@ -411,7 +417,7 @@ body.dark-theme .pilula .pilula-texto,
   <div id="appLayout" class="hidden min-h-screen flex flex-col w-full">
 
     <!-- TOPO AZUL-MARINHO (bg-black text-white pb-7) -->
-    <header class="bg-transparent text-white pt-3 pb-8 px-4 sm:px-6 relative z-30">
+    <header class="bg-[#000d3c] text-white pt-3 pb-8 px-4 sm:px-6 shadow-md relative z-30">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
         
         <!-- Esquerda: Avatar + Dropdown -->
@@ -528,18 +534,18 @@ body.dark-theme .pilula .pilula-texto,
     </header>
 
     <!-- FOLHA CURVADA SOBREPOSTA (-mt-4 rounded-t-[26px] bg-[#f4f5f7]) -->
-    <main class="-mt-4 rounded-t-[26px] bg-[#f4f5f7] dark:bg-[#0b1120] min-h-[calc(100vh-80px)] px-3.5 sm:px-6 pt-5 pb-16 transition-colors duration-200 z-10 flex-1">
+    <main class="-mt-4 rounded-t-[26px] bg-[#f4f5f7] dark:bg-[#0b1120] min-h-[calc(100vh-80px)] px-3.5 sm:px-6 pt-5 pb-32 transition-colors duration-200 z-10 flex-1">
       <div class="max-w-5xl mx-auto space-y-4">
 
                 <!-- Título e subtítulo da tela (ocultos; o script ainda os atualiza) -->
         <div class="hidden"><h2 id="screenTitle"></h2><p id="screenSubtitle"></p></div>
 
         <!-- MENU DE ATALHOS EM SQUIRCLES (Navegação Principal visível em TODAS as telas) -->
-        <nav class="flex items-center justify-between sm:justify-center gap-1 sm:gap-3 py-1 select-none overflow-x-hidden" aria-label="Navegação rápida">
+        <nav class="nav-flutuante fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 sm:gap-2 px-2 py-1.5 rounded-[26px] select-none" aria-label="Navegação rápida">
           <!-- 1. Processos (Ativo por padrão) -->
           <button id="tab-processos" onclick="setTelaAtiva('processos')" 
             class="flex-1 sm:w-[68px] sm:flex-initial flex flex-col items-center group focus:outline-none transition-all duration-200">
-            <div id="sq-processos" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-[#ff6200] text-white scale-105 shadow-orange-sm ring-2 ring-[#ff6200]/25 ring-offset-2 dark:ring-offset-[#0b1120] flex items-center justify-center transition-all duration-200">
+            <div id="sq-processos" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-[#000d3c]/10 text-[#000d3c] flex items-center justify-center transition-all duration-200 shadow-inner">
               <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
@@ -548,27 +554,27 @@ body.dark-theme .pilula .pilula-texto,
                 <polyline points="10 9 9 9 8 9"></polyline>
               </svg>
             </div>
-            <span id="lbl-processos" class="text-[10px] sm:text-[11px] font-bold text-[#ec7000] mt-1 text-center truncate w-full">Processos</span>
-            <div id="ind-processos" class="h-1 w-5 rounded-full bg-[#ff6200] mt-0.5"></div>
+            <span id="lbl-processos" class="text-[10px] sm:text-[11px] font-bold text-[#000d3c] mt-1 text-center truncate w-full">Processos</span>
+            <div id="ind-processos" class="h-1 w-5 rounded-full bg-transparent mt-0.5"></div>
           </button>
 
           <!-- 2. Novo Processo -->
           <button id="tab-novo" onclick="openProcessModal()" 
             class="flex-1 sm:w-[68px] sm:flex-initial flex flex-col items-center group focus:outline-none transition-all duration-200">
-            <div id="sq-novo" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-[#293548] group-hover:border-[#ff6200] group-hover:text-[#ff6200] flex items-center justify-center transition-all duration-200 shadow-2xs">
+            <div id="sq-novo" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] text-[#000d3c]/70 flex items-center justify-center transition-all duration-200 group-hover:text-[#000d3c]">
               <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
             </div>
-            <span id="lbl-novo" class="text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-slate-400 group-hover:text-[#ec7000] mt-1 text-center truncate w-full">Novo</span>
+            <span id="lbl-novo" class="text-[10px] sm:text-[11px] font-medium text-[#000d3c]/70 group-hover:text-[#000d3c] mt-1 text-center truncate w-full">Novo</span>
             <div id="ind-novo" class="h-1 w-5 rounded-full bg-transparent mt-0.5"></div>
           </button>
 
           <!-- 3. Empresas -->
           <button id="tab-empresas" onclick="openEmpresaModal()" 
             class="flex-1 sm:w-[68px] sm:flex-initial flex flex-col items-center group focus:outline-none transition-all duration-200">
-            <div id="sq-empresas" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-[#293548] group-hover:border-[#ff6200] group-hover:text-[#ff6200] flex items-center justify-center transition-all duration-200 shadow-2xs">
+            <div id="sq-empresas" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] text-[#000d3c]/70 flex items-center justify-center transition-all duration-200 group-hover:text-[#000d3c]">
               <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
                 <line x1="9" y1="22" x2="9" y2="22.01"></line>
@@ -583,28 +589,28 @@ body.dark-theme .pilula .pilula-texto,
                 <line x1="15" y1="18" x2="15" y2="18.01"></line>
               </svg>
             </div>
-            <span id="lbl-empresas" class="text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-slate-400 group-hover:text-[#ec7000] mt-1 text-center truncate w-full">Empresas</span>
+            <span id="lbl-empresas" class="text-[10px] sm:text-[11px] font-medium text-[#000d3c]/70 group-hover:text-[#000d3c] mt-1 text-center truncate w-full">Empresas</span>
             <div id="ind-empresas" class="h-1 w-5 rounded-full bg-transparent mt-0.5"></div>
           </button>
 
           <!-- 4. Relatórios -->
           <button id="tab-relatorios" onclick="openRelatoriosModal()" 
             class="flex-1 sm:w-[68px] sm:flex-initial flex flex-col items-center group focus:outline-none transition-all duration-200">
-            <div id="sq-relatorios" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-[#293548] group-hover:border-[#ff6200] group-hover:text-[#ff6200] flex items-center justify-center transition-all duration-200 shadow-2xs">
+            <div id="sq-relatorios" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] text-[#000d3c]/70 flex items-center justify-center transition-all duration-200 group-hover:text-[#000d3c]">
               <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <line x1="18" y1="20" x2="18" y2="10"></line>
                 <line x1="12" y1="20" x2="12" y2="4"></line>
                 <line x1="6" y1="20" x2="6" y2="14"></line>
               </svg>
             </div>
-            <span id="lbl-relatorios" class="text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-slate-400 group-hover:text-[#ec7000] mt-1 text-center truncate w-full">Relatórios</span>
+            <span id="lbl-relatorios" class="text-[10px] sm:text-[11px] font-medium text-[#000d3c]/70 group-hover:text-[#000d3c] mt-1 text-center truncate w-full">Relatórios</span>
             <div id="ind-relatorios" class="h-1 w-5 rounded-full bg-transparent mt-0.5"></div>
           </button>
 
           <!-- 5. Admin (Usuários) -->
           <button id="tab-admin" onclick="openUsuariosModal()" 
             class="flex-1 sm:w-[68px] sm:flex-initial flex flex-col items-center group focus:outline-none transition-all duration-200">
-            <div id="sq-admin" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-[#293548] group-hover:border-[#ff6200] group-hover:text-[#ff6200] flex items-center justify-center transition-all duration-200 shadow-2xs">
+            <div id="sq-admin" class="w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] text-[#000d3c]/70 flex items-center justify-center transition-all duration-200 group-hover:text-[#000d3c]">
               <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
@@ -612,7 +618,7 @@ body.dark-theme .pilula .pilula-texto,
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
             </div>
-            <span id="lbl-admin" class="text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-slate-400 group-hover:text-[#ec7000] mt-1 text-center truncate w-full">Admin</span>
+            <span id="lbl-admin" class="text-[10px] sm:text-[11px] font-medium text-[#000d3c]/70 group-hover:text-[#000d3c] mt-1 text-center truncate w-full">Admin</span>
             <div id="ind-admin" class="h-1 w-5 rounded-full bg-transparent mt-0.5"></div>
           </button>
         </nav>
@@ -1083,7 +1089,7 @@ body.dark-theme .pilula .pilula-texto,
 
     let API_URL = localStorage.getItem("PROCESSOS_API_URL") || DEFAULT_API_URL;
     if (IS_VERCEL) API_URL = `${window.location.origin}/api`;
-    let CONFIG_GLOBAL = { app_theme: "dark", api_url: API_URL };
+    let CONFIG_GLOBAL = { app_theme: "light", api_url: API_URL };
 
     // Estado da Aplicação
     let processosData = [];
@@ -1343,12 +1349,12 @@ body.dark-theme .pilula .pilula-texto,
 
         if (sq && lbl && ind) {
           if (t === tela) {
-            sq.className = "w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-[#ff6200] text-white scale-105 shadow-orange-sm ring-2 ring-[#ff6200]/25 ring-offset-2 dark:ring-offset-[#0b1120] flex items-center justify-center transition-all duration-200";
-            lbl.className = "text-[10px] sm:text-[11px] font-bold text-[#ec7000] mt-1 text-center truncate w-full";
-            ind.className = "h-1 w-5 rounded-full bg-[#ff6200] mt-0.5";
+            sq.className = "w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-[#000d3c]/10 text-[#000d3c] flex items-center justify-center transition-all duration-200 shadow-inner";
+            lbl.className = "text-[10px] sm:text-[11px] font-bold text-[#000d3c] mt-1 text-center truncate w-full";
+            ind.className = "h-1 w-5 rounded-full bg-transparent mt-0.5";
           } else {
-            sq.className = "w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-[#293548] group-hover:border-[#ff6200] group-hover:text-[#ff6200] flex items-center justify-center transition-all duration-200 shadow-2xs";
-            lbl.className = "text-[10px] sm:text-[11px] font-medium text-slate-600 dark:text-slate-400 group-hover:text-[#ec7000] mt-1 text-center truncate w-full";
+            sq.className = "w-11 h-11 sm:w-13 sm:h-13 rounded-[16px] text-[#000d3c]/70 flex items-center justify-center transition-all duration-200 group-hover:text-[#000d3c]";
+            lbl.className = "text-[10px] sm:text-[11px] font-medium text-[#000d3c]/70 group-hover:text-[#000d3c] mt-1 text-center truncate w-full";
             ind.className = "h-1 w-5 rounded-full bg-transparent mt-0.5";
           }
         }
@@ -1668,7 +1674,7 @@ body.dark-theme .pilula .pilula-texto,
           if (r.chave) CONFIG_GLOBAL[r.chave] = r.valor;
         });
         if (CONFIG_GLOBAL.api_url && !/script\.google\.com/i.test(CONFIG_GLOBAL.api_url) && !IS_GITHUB_PAGES && !IS_VERCEL) API_URL = CONFIG_GLOBAL.api_url;
-        aplicarTema(CONFIG_GLOBAL.app_theme || "dark");
+        aplicarTema(CONFIG_GLOBAL.app_theme || "light");
       } catch (e) {
         console.error("Erro ao carregar do Supabase", e);
       }
@@ -2642,7 +2648,7 @@ body.dark-theme .pilula .pilula-texto,
 
     function openConfigModal() {
       document.getElementById("apiUrlInput").value = API_URL;
-      aplicarTema(CONFIG_GLOBAL.app_theme || "dark");
+      aplicarTema(CONFIG_GLOBAL.app_theme || "light");
       document.getElementById("configModal").classList.remove("hidden");
     }
 
@@ -2755,7 +2761,7 @@ body.dark-theme .pilula .pilula-texto,
   // Tela cheia de versão nova: compara APP_VERSION com o version.json do servidor (a cada 5 min e ao voltar ao app)
   // e, na primeira abertura de uma versão nova, mostra o que mudou. Ao subir versão: troque APP_VERSION e edite version.json.
   (function () {
-    var APP_VERSION = '1.5.1';
+    var APP_VERSION = '1.6.0';
     // o rótulo do menu mostra sempre a mesma versão do app (não um texto fixo)
     document.querySelectorAll('[data-app-version]').forEach(function (el) { el.textContent = 'v' + APP_VERSION; });
     var VISTA = 'jud_versao_vista';

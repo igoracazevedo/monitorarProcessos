@@ -1,6 +1,14 @@
 {
-  "versao": "1.5.1",
+  "versao": "1.6.0",
   "novidades": [
+    {
+      "versao": "1.6.0",
+      "data": "2026-11-30",
+      "itens": [
+        "Novo layout no padrão do Acompanhamento SC: cabeçalho azul-marinho, fundo claro de vidro e navegação em pílula flutuante na parte de baixo.",
+        "O tema claro passou a ser o padrão; o modo escuro continua disponível pelo botão da lua."
+      ]
+    },
     {
       "versao": "1.5.1",
       "data": "2026-11-30",
