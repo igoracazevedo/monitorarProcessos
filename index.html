@@ -994,6 +994,9 @@ body.dark-theme .pilula .pilula-texto,
     let processosData = [];
     let empresasData = [];
     const gruposAbertos = new Set(); // seções (tipos) que você abriu; começam recolhidas
+    const cardsAbertos = new Set(); // processos expandidos (continuam abertos ao favoritar)
+    let favoritosRecolhidos = false;
+    let favoritosSet = carregarFavoritos();
     let logoTempBase64 = "";
 
     // Estado Global de Autenticação
@@ -1971,6 +1974,162 @@ body.dark-theme .pilula .pilula-texto,
       exibirToast("Relatório PDF gerado com sucesso!");
     }
 
+    // ===== Favoritos (⭐): ficam neste navegador, pelo número do processo =====
+    const FAV_KEY = "jud_favoritos";
+    function carregarFavoritos() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+        return new Set(Array.isArray(arr) ? arr.map(String) : []);
+      } catch (e) { return new Set(); }
+    }
+    function salvarFavoritos() {
+      try { localStorage.setItem(FAV_KEY, JSON.stringify([...favoritosSet])); } catch (e) {}
+    }
+    function ehFavorito(num) { return favoritosSet.has(String(num)); }
+    function alternarFavorito(ev, num) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      const k = String(num);
+      const ficou = !favoritosSet.has(k);
+      if (ficou) favoritosSet.add(k); else favoritosSet.delete(k);
+      salvarFavoritos();
+      renderProcessos();
+      exibirToast(ficou ? "Adicionado aos favoritos ⭐" : "Removido dos favoritos");
+    }
+    function lembrarCard(el, cleanId) {
+      if (el.open) cardsAbertos.add(cleanId); else cardsAbertos.delete(cleanId);
+    }
+
+    // ===== Copiar número e nome do processo =====
+    const codificarParaClique = t => encodeURIComponent(String(t)).replace(/'/g, '%27');
+    function copiarTexto(ev, texto, rotulo) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      const confirmar = () => exibirToast(`${rotulo} copiado`);
+      const fallback = () => {
+        const ta = document.createElement("textarea");
+        ta.value = texto;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        ta.remove();
+        if (ok) confirmar(); else exibirToast("Não foi possível copiar", "erro");
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(confirmar).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function ordenarPorUltimaMov(lista) {
+      return lista.sort((a, b) => ((parseData(b.ultimaData) || 0) - (parseData(a.ultimaData) || 0)));
+    }
+
+    function cardProcesso(p) {
+      const cleanId = String(p.processo).replace(/\D/g, '');
+      const dataVerif = formatarDataVerificacao(p.ultima_verificacao);
+      const verifCor = p.ultima_verificacao
+        ? 'text-slate-500 dark:text-slate-400'
+        : 'text-[#ec7000] dark:text-[#ffb800] font-bold';
+
+      // Status Badge Sem Verde no App
+      let statusBadgeClass = 'bg-blue-50 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/80';
+      const stLower = (p.status || "Ativo").toLowerCase();
+      if (stLower.includes("susp")) {
+        statusBadgeClass = 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80';
+      } else if (stLower.includes("arquiv")) {
+        statusBadgeClass = 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/80';
+      }
+
+      const processoExibido = modoPrivacidade ? "•••••••••••••••••••••" : p.processo;
+      const apelidoExibido = p.apelido || 'Sem apelido';
+      const fav = ehFavorito(p.processo);
+      const copiaNumero = codificarParaClique(p.processo);
+      const copiaNome = codificarParaClique(p.apelido || '');
+      const btnCopiar = 'px-1 text-[11px] rounded-md text-slate-400 hover:text-[#ec7000] hover:bg-slate-100 dark:hover:bg-[#1e293b] transition';
+      const abertoAttr = cardsAbertos.has(cleanId) ? " open" : "";
+
+      return `
+          <details ontoggle="lembrarCard(this, '${cleanId}'); aoAbrirProcesso(this, '${cleanId}', '${p.processo}')"
+            class="group/item bg-white dark:bg-[#151f32] border border-slate-200/80 dark:border-[#293548] rounded-2xl overflow-hidden shadow-2xs mb-2.5 transition-all"${abertoAttr}>
+            <summary class="cursor-pointer select-none p-3.5 sm:p-4 bg-white dark:bg-[#151f32] hover:bg-slate-50/60 dark:hover:bg-[#1e293b]/60 transition">
+              <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap min-w-0">
+                  <span class="text-sm font-bold text-slate-900 dark:text-white">${apelidoExibido}</span>
+                  ${p.apelido ? `<button type="button" title="Copiar nome do processo" onclick="copiarTexto(event, decodeURIComponent('${copiaNome}'), 'Nome')" class="${btnCopiar}">📋</button>` : ''}
+                  ${p.empresa ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">🏢 ${obterNomeEmpresa(p.empresa)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" title="${fav ? 'Remover dos favoritos' : 'Favoritar e acompanhar'}" onclick="alternarFavorito(event, '${p.processo}')"
+                    class="text-xl leading-none px-0.5 transition hover:scale-110 ${fav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">${fav ? '★' : '☆'}</button>
+                  <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full ${statusBadgeClass}">${p.status || 'Ativo'}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap min-w-0">
+                  <span class="font-mono text-slate-800 dark:text-slate-200 font-bold">${processoExibido}</span>
+                  <button type="button" title="Copiar número do processo" onclick="copiarTexto(event, decodeURIComponent('${copiaNumero}'), 'Número')" class="${btnCopiar}">📋</button>
+                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-[#1e293b] text-slate-700 dark:text-slate-300 font-semibold border border-slate-200/80 dark:border-[#293548]">
+                    🏛️ ${p.tribunal || 'Tribunal'}
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-50 dark:bg-[#1e293b] border border-slate-200/80 dark:border-[#293548] ${verifCor}">
+                    🕒 ${dataVerif}
+                  </span>
+                </div>
+                <span id="dias-${cleanId}" class="font-semibold text-slate-600 dark:text-slate-300">⏱️ ${calcularDiasDesde(p.ultimaData)}</span>
+              </div>
+            </summary>
+
+            <div class="px-4 pb-4 pt-3 border-t border-slate-200/80 dark:border-[#293548] bg-slate-50/50 dark:bg-[#0b1120]/40 space-y-3">
+              <!-- Ações do Processo -->
+              <div class="flex items-center justify-between flex-wrap gap-2 pt-1 pb-2 border-b border-slate-200/80 dark:border-[#293548]">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button id="btn-sync-${cleanId}" onclick="sincronizarProcessoIndividual('${p.processo}', '${p.tribunal}')"
+                    class="px-2.5 py-1 bg-[#ff6200]/10 hover:bg-[#ff6200] text-[#ec7000] hover:text-white border border-[#ff6200]/30 rounded-xl text-xs font-bold transition">
+                    ⚡ Atualizar
+                  </button>
+                  <button id="btn-email-${cleanId}" onclick="enviarEmailProcesso('${p.processo}')"
+                    class="px-2.5 py-1 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 hover:text-white text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-xl text-xs font-semibold transition">
+                    ✉️ E-mail
+                  </button>
+                  <button onclick='abrirEditar(${JSON.stringify(p)})'
+                    class="px-2.5 py-1 bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-[#293548] hover:border-[#ff6200] rounded-xl text-xs font-semibold transition">
+                    ✏️ Editar
+                  </button>
+                  <button onclick="excluirProcesso('${p.processo}')"
+                    class="px-2.5 py-1 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 rounded-xl text-xs font-semibold hover:bg-rose-600 hover:text-white transition">
+                    🗑️ Excluir
+                  </button>
+                </div>
+                <div class="flex flex-col items-end gap-0.5">
+                  ${obterLinksTribunal(p.processo, p.tribunal).map(l => `<a href="${l.url}" target="_blank" rel="noopener" class="text-xs text-[#ec7000] dark:text-[#ffb800] hover:underline font-bold">🔗 ${l.nome}</a>`).join('')}
+                </div>
+              </div>
+
+              <!-- Detalhes do Processo -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                ${p.reclamante ? `<div><span class="text-slate-400 text-[11px] block uppercase font-semibold">Reclamante (Autor)</span><span class="font-semibold text-slate-800 dark:text-slate-200">${p.reclamante}</span></div>` : ''}
+                ${p.reclamado ? `<div><span class="text-slate-400 text-[11px] block uppercase font-semibold">Reclamado (Réu)</span><span class="font-semibold text-slate-800 dark:text-slate-200">${p.reclamado}</span></div>` : ''}
+                ${p.vara ? `<div class="sm:col-span-2"><span class="text-slate-400 text-[11px] block uppercase font-semibold">Vara</span><span class="font-semibold text-slate-800 dark:text-slate-200">${p.vara}</span></div>` : ''}
+              </div>
+
+              <!-- Histórico de Movimentações -->
+              <div>
+                <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2 flex items-center justify-between">
+                  <span>📜 Histórico de Movimentações</span>
+                  <span class="text-[10px] text-[#ec7000] font-mono lowercase">DataJud CNJ</span>
+                </h4>
+                <div id="hist-inline-${cleanId}" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  <div class="text-center py-3 text-xs text-slate-400">Clique para carregar histórico...</div>
+                </div>
+              </div>
+            </div>
+          </details>`;
+    }
+
     function renderProcessos() {
       const filtrados = obterProcessosFiltrados();
       const container = document.getElementById("processosContainer");
@@ -2000,106 +2159,34 @@ body.dark-theme .pilula .pilula-texto,
         return;
       }
 
+      // Favoritos ficam numa seção própria no topo; o restante segue agrupado por tipo
+      const favoritos = ordenarPorUltimaMov(filtrados.filter(p => ehFavorito(p.processo)));
+      const demais = filtrados.filter(p => !ehFavorito(p.processo));
+
       const grupos = {};
-      filtrados.forEach(p => {
+      demais.forEach(p => {
         const tipo = p.tipo ? p.tipo.trim() : "Cível";
         if (!grupos[tipo]) grupos[tipo] = [];
         grupos[tipo].push(p);
       });
 
-      container.innerHTML = Object.keys(grupos).map(tipo => {
-        const lista = grupos[tipo].sort((a, b) => ((parseData(b.ultimaData) || 0) - (parseData(a.ultimaData) || 0)));
-        const htmlProcessos = lista.map(p => {
-          const cleanId = String(p.processo).replace(/\D/g, '');
-          const dataVerif = formatarDataVerificacao(p.ultima_verificacao);
-          const verifCor = p.ultima_verificacao 
-            ? 'text-slate-500 dark:text-slate-400' 
-            : 'text-[#ec7000] dark:text-[#ffb800] font-bold';
+      const blocoFavoritos = favoritos.length
+        ? `
+        <details ontoggle="favoritosRecolhidos = !this.open" class="group bg-white dark:bg-[#151f32] border border-amber-300/70 dark:border-amber-700/60 rounded-3xl overflow-hidden shadow-2xs mb-3"${favoritosRecolhidos ? "" : " open"}>
+          <summary class="cursor-pointer px-4 py-3.5 flex items-center justify-between font-bold text-sm bg-amber-50/70 dark:bg-amber-950/30 border-b border-amber-200/80 dark:border-amber-800/60">
+            <span class="text-slate-900 dark:text-white font-extrabold">⭐ Favoritos (${favoritos.length})</span>
+            <span class="text-xs text-amber-600 dark:text-amber-400 font-bold">Acompanhando →</span>
+          </summary>
+          <div class="p-3 bg-amber-50/30 dark:bg-[#0b1120]/50">${favoritos.map(cardProcesso).join('')}</div>
+        </details>`
+        : `
+        <div class="bg-white dark:bg-[#151f32] px-4 py-3 rounded-2xl border border-dashed border-amber-300/70 dark:border-amber-700/60 text-xs text-slate-500 dark:text-slate-400 mb-3">
+          ☆ Nenhum favorito ainda. Toque na estrela de um processo para acompanhá-lo aqui.
+        </div>`;
 
-          // Status Badge Sem Verde no App
-          let statusBadgeClass = 'bg-blue-50 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/80';
-          const stLower = (p.status || "Ativo").toLowerCase();
-          if (stLower.includes("susp")) {
-            statusBadgeClass = 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80';
-          } else if (stLower.includes("arquiv")) {
-            statusBadgeClass = 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/80';
-          }
-
-          const processoExibido = modoPrivacidade ? "•••••••••••••••••••••" : p.processo;
-          const apelidoExibido = p.apelido || 'Sem apelido';
-
-          return `
-          <details ontoggle="aoAbrirProcesso(this, '${cleanId}', '${p.processo}')" 
-            class="group/item bg-white dark:bg-[#151f32] border border-slate-200/80 dark:border-[#293548] rounded-2xl overflow-hidden shadow-2xs mb-2.5 transition-all">
-            <summary class="cursor-pointer select-none p-3.5 sm:p-4 bg-white dark:bg-[#151f32] hover:bg-slate-50/60 dark:hover:bg-[#1e293b]/60 transition">
-              <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-                <div class="flex items-center gap-2 flex-wrap min-w-0">
-                  <span class="text-sm font-bold text-slate-900 dark:text-white">${apelidoExibido}</span>
-                  ${p.empresa ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">🏢 ${obterNomeEmpresa(p.empresa)}</span>` : ''}
-                </div>
-                <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full ${statusBadgeClass}">${p.status || 'Ativo'}</span>
-              </div>
-
-              <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2 flex-wrap">                
-                <div class="flex items-center gap-2 flex-wrap min-w-0">
-                  <span class="font-mono text-slate-800 dark:text-slate-200 font-bold">${processoExibido}</span>
-                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-[#1e293b] text-slate-700 dark:text-slate-300 font-semibold border border-slate-200/80 dark:border-[#293548]">
-                    🏛️ ${p.tribunal || 'Tribunal'}
-                  </span>
-                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-50 dark:bg-[#1e293b] border border-slate-200/80 dark:border-[#293548] ${verifCor}">
-                    🕒 ${dataVerif}
-                  </span>
-                </div>
-                <span id="dias-${cleanId}" class="font-semibold text-slate-600 dark:text-slate-300">⏱️ ${calcularDiasDesde(p.ultimaData)}</span>
-              </div>
-            </summary>
-
-            <div class="px-4 pb-4 pt-3 border-t border-slate-200/80 dark:border-[#293548] bg-slate-50/50 dark:bg-[#0b1120]/40 space-y-3">
-              <!-- Ações do Processo -->
-              <div class="flex items-center justify-between flex-wrap gap-2 pt-1 pb-2 border-b border-slate-200/80 dark:border-[#293548]">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <button id="btn-sync-${cleanId}" onclick="sincronizarProcessoIndividual('${p.processo}', '${p.tribunal}')" 
-                    class="px-2.5 py-1 bg-[#ff6200]/10 hover:bg-[#ff6200] text-[#ec7000] hover:text-white border border-[#ff6200]/30 rounded-xl text-xs font-bold transition">
-                    ⚡ Atualizar
-                  </button>
-                  <button id="btn-email-${cleanId}" onclick="enviarEmailProcesso('${p.processo}')" 
-                    class="px-2.5 py-1 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 hover:text-white text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-xl text-xs font-semibold transition">
-                    ✉️ E-mail
-                  </button>
-                  <button onclick='abrirEditar(${JSON.stringify(p)})' 
-                    class="px-2.5 py-1 bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-[#293548] hover:border-[#ff6200] rounded-xl text-xs font-semibold transition">
-                    ✏️ Editar
-                  </button>
-                  <button onclick="excluirProcesso('${p.processo}')" 
-                    class="px-2.5 py-1 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 rounded-xl text-xs font-semibold hover:bg-rose-600 hover:text-white transition">
-                    🗑️ Excluir
-                  </button>
-                </div>
-                <div class="flex flex-col items-end gap-0.5">
-                  ${obterLinksTribunal(p.processo, p.tribunal).map(l => `<a href="${l.url}" target="_blank" rel="noopener" class="text-xs text-[#ec7000] dark:text-[#ffb800] hover:underline font-bold">🔗 ${l.nome}</a>`).join('')}
-                </div>
-              </div>
-
-              <!-- Detalhes do Processo -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                ${p.reclamante ? `<div><span class="text-slate-400 text-[11px] block uppercase font-semibold">Reclamante (Autor)</span><span class="font-semibold text-slate-800 dark:text-slate-200">${p.reclamante}</span></div>` : ''}
-                ${p.reclamado ? `<div><span class="text-slate-400 text-[11px] block uppercase font-semibold">Reclamado (Réu)</span><span class="font-semibold text-slate-800 dark:text-slate-200">${p.reclamado}</span></div>` : ''}
-                ${p.vara ? `<div class="sm:col-span-2"><span class="text-slate-400 text-[11px] block uppercase font-semibold">Vara</span><span class="font-semibold text-slate-800 dark:text-slate-200">${p.vara}</span></div>` : ''}
-              </div>
-
-              <!-- Histórico de Movimentações -->
-              <div>
-                <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2 flex items-center justify-between">
-                  <span>📜 Histórico de Movimentações</span>
-                  <span class="text-[10px] text-[#ec7000] font-mono lowercase">DataJud CNJ</span>
-                </h4>
-                <div id="hist-inline-${cleanId}" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                  <div class="text-center py-3 text-xs text-slate-400">Clique para carregar histórico...</div>
-                </div>
-              </div>
-            </div>
-          </details>`;
-        }).join('');
+      const blocoGrupos = Object.keys(grupos).map(tipo => {
+        const lista = ordenarPorUltimaMov(grupos[tipo]);
+        const htmlProcessos = lista.map(cardProcesso).join('');
 
         return `
         <details ontoggle="lembrarGrupo(this, '${encodeURIComponent(tipo)}')" class="group bg-white dark:bg-[#151f32] border border-slate-200/80 dark:border-[#293548] rounded-3xl overflow-hidden shadow-2xs mb-3"${gruposAbertos.has(tipo) ? " open" : ""}>
@@ -2110,6 +2197,8 @@ body.dark-theme .pilula .pilula-texto,
           <div class="p-3 bg-slate-100/50 dark:bg-[#0b1120]/50">${htmlProcessos}</div>
         </details>`;
       }).join('');
+
+      container.innerHTML = blocoFavoritos + blocoGrupos;
     }
 
     async function aoAbrirProcesso(detailsEl, cleanId, numProcesso) {
@@ -2571,7 +2660,7 @@ body.dark-theme .pilula .pilula-texto,
   // Tela cheia de versão nova: compara APP_VERSION com o version.json do servidor (a cada 5 min e ao voltar ao app)
   // e, na primeira abertura de uma versão nova, mostra o que mudou. Ao subir versão: troque APP_VERSION e edite version.json.
   (function () {
-    var APP_VERSION = '1.3.1';
+    var APP_VERSION = '1.4.0';
     // o rótulo do menu mostra sempre a mesma versão do app (não um texto fixo)
     document.querySelectorAll('[data-app-version]').forEach(function (el) { el.textContent = 'v' + APP_VERSION; });
     var VISTA = 'jud_versao_vista';

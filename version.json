@@ -1,6 +1,15 @@
 {
-  "versao": "1.3.1",
+  "versao": "1.4.0",
   "novidades": [
+    {
+      "versao": "1.4.0",
+      "data": "2026-11-30",
+      "itens": [
+        "Favoritos: toque na estrela ☆ de um processo para acompanhá-lo. Os favoritos ficam numa seção própria no topo da lista.",
+        "Ao expandir uma pasta, dá para copiar o número do processo e o nome (botão 📋).",
+        "Processos expandidos continuam abertos ao favoritar ou atualizar a lista."
+      ]
+    },
     {
       "versao": "1.3.1",
       "data": "2026-11-30",
