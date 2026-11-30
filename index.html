@@ -180,6 +180,11 @@ html:not(.dark):not(.dark-theme) .bg-slate-100 {
    pela classe .tema-moderno no <html> (aplicarTema liga e desliga junto).
    ===================================================================== */
 html.tema-moderno { --moderno-limao: #c8ff1a; color-scheme: dark; }
+
+/* cabeçalho no modo claro: textos e ícones escuros, legíveis sobre a folha clara */
+html:not(.dark) header button { color: #0f172a; }
+html:not(.dark) header button:hover { background-color: rgba(15, 23, 42, 0.08); }
+html:not(.dark) #userPillNome { color: #0f172a; background-color: rgba(15, 23, 42, 0.07); }
 html.tema-moderno, html.tema-moderno body, .tema-moderno .dark\:bg-\[\#0b1120\] {
   background-color: #0d1424 !important;
   background-image:
@@ -416,7 +421,7 @@ body.dark-theme .pilula .pilula-texto,
             title="Menu do Usuário">
             <img id="userAvatar" src="" alt="Avatar" 
               class="h-9 w-9 rounded-full object-cover ring-2 ring-[#ff6200]/60 group-hover:ring-[#ff6200] bg-slate-800 transition"
-              onerror="this.src='https://ui-avatars.com/api/?name=U&background=ff6200&color=fff'">
+              onerror="this.src='https://ui-avatars.com/api/?name=U&background=c8ff1a&color=0b0b0c'">
             <span id="userPillNome" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/10 text-xs font-semibold text-slate-100 group-hover:bg-white/20 transition">
               Usuário
             </span>
@@ -2750,7 +2755,7 @@ body.dark-theme .pilula .pilula-texto,
   // Tela cheia de versão nova: compara APP_VERSION com o version.json do servidor (a cada 5 min e ao voltar ao app)
   // e, na primeira abertura de uma versão nova, mostra o que mudou. Ao subir versão: troque APP_VERSION e edite version.json.
   (function () {
-    var APP_VERSION = '1.5.0';
+    var APP_VERSION = '1.5.1';
     // o rótulo do menu mostra sempre a mesma versão do app (não um texto fixo)
     document.querySelectorAll('[data-app-version]').forEach(function (el) { el.textContent = 'v' + APP_VERSION; });
     var VISTA = 'jud_versao_vista';

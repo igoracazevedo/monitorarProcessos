@@ -1,6 +1,14 @@
 {
-  "versao": "1.5.0",
+  "versao": "1.5.1",
   "novidades": [
+    {
+      "versao": "1.5.1",
+      "data": "2026-11-30",
+      "itens": [
+        "Modo claro: textos e ícones do topo ficaram legíveis.",
+        "Avatar sem foto usa o verde-limão do novo visual."
+      ]
+    },
     {
       "versao": "1.5.0",
       "data": "2026-11-30",
