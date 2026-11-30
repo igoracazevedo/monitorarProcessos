@@ -53,10 +53,10 @@
     };
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       font-size: 13px;
       -webkit-font-smoothing: antialiased;
     }
@@ -173,6 +173,96 @@ html:not(.dark):not(.dark-theme) .bg-slate-50 {
 html:not(.dark):not(.dark-theme) .bg-slate-100 {
   background-color: rgba(148, 163, 184, 0.18) !important;
 }
+
+/* =====================================================================
+   LAYOUT MODERNO (mesmo do Acompanhamento SC / NotaSync): azul-noite com
+   brilhos, cartões de vidro e destaque verde-limão. Ativo só no modo escuro,
+   pela classe .tema-moderno no <html> (aplicarTema liga e desliga junto).
+   ===================================================================== */
+html.tema-moderno { --moderno-limao: #c8ff1a; color-scheme: dark; }
+html.tema-moderno, html.tema-moderno body, .tema-moderno .dark\:bg-\[\#0b1120\] {
+  background-color: #0d1424 !important;
+  background-image:
+    radial-gradient(circle at 10% 8%, rgba(200, 255, 26, 0.1), transparent 36%),
+    radial-gradient(circle at 92% 14%, rgba(96, 130, 255, 0.22), transparent 42%),
+    radial-gradient(circle at 78% 92%, rgba(255, 159, 67, 0.12), transparent 40%),
+    linear-gradient(170deg, #111a2e 0%, #0b1120 100%) !important;
+  background-attachment: fixed;
+  color: #f4f4f2;
+}
+.tema-moderno .bg-white,
+.tema-moderno .dark\:bg-\[\#151f32\],
+.tema-moderno .dark\:bg-\[\#0f1829\],
+.tema-moderno .pilula {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 30px rgba(0, 0, 0, 0.28) !important;
+}
+.tema-moderno .dark\:bg-\[\#1e293b\],
+.tema-moderno .bg-\[\#1e293b\],
+.tema-moderno .bg-slate-50,
+.tema-moderno .bg-slate-100 { background-color: rgba(255, 255, 255, 0.07) !important; }
+.tema-moderno .hover\:bg-slate-50:hover,
+.tema-moderno .hover\:bg-slate-100:hover,
+.tema-moderno .dark\:hover\:bg-\[\#1e293b\]:hover { background-color: rgba(255, 255, 255, 0.13) !important; }
+.tema-moderno .dark\:border-\[\#293548\],
+.tema-moderno .border-slate-100,
+.tema-moderno .border-slate-200,
+.tema-moderno .border-slate-200\/80 { border-color: rgba(255, 255, 255, 0.14) !important; }
+.tema-moderno .bg-black { background-color: rgba(255, 255, 255, 0.06) !important; }
+.tema-moderno .bg-\[\#000d3c\],
+.tema-moderno .bg-\[\#152354\] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+.tema-moderno .bg-\[\#001652\] {
+  background-color: rgba(20, 27, 46, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+/* destaque: laranja vira verde-limão, com texto escuro por cima */
+.tema-moderno .bg-\[\#ff6200\],
+.tema-moderno .dark\:bg-\[\#ff6200\],
+.tema-moderno .bg-\[\#ec7000\],
+.tema-moderno .hover\:bg-\[\#ec7000\]:hover { background-color: var(--moderno-limao) !important; color: #0b0b0c !important; }
+.tema-moderno .bg-\[\#ff6200\] *,
+.tema-moderno .bg-\[\#ff6200\].text-white { color: #0b0b0c !important; }
+.tema-moderno .text-\[\#ff6200\],
+.tema-moderno .text-\[\#ec7000\],
+.tema-moderno .text-\[\#ffb800\],
+.tema-moderno .dark\:text-\[\#ffb800\] { color: var(--moderno-limao) !important; }
+.tema-moderno .border-\[\#ff6200\],
+.tema-moderno .dark\:border-\[\#ff6200\],
+.tema-moderno .ring-\[\#ff6200\]\/60,
+.tema-moderno .group-hover\:ring-\[\#ff6200\]:hover,
+.tema-moderno .hover\:border-\[\#ff6200\]:hover { border-color: var(--moderno-limao) !important; }
+.tema-moderno .ring-\[\#ff6200\]\/60 { --tw-ring-color: rgba(200, 255, 26, 0.6) !important; }
+.tema-moderno .ring-\[\#ff6200\]\/25 { --tw-ring-color: rgba(200, 255, 26, 0.25) !important; }
+.tema-moderno .bg-\[\#ff6200\]\/10 { background-color: rgba(200, 255, 26, 0.12) !important; }
+.tema-moderno .bg-\[\#ff6200\]\/10:hover { background-color: rgba(200, 255, 26, 0.2) !important; }
+/* campos */
+.tema-moderno input:not([type="checkbox"]):not([type="radio"]),
+.tema-moderno select,
+.tema-moderno textarea {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4f4f2 !important;
+  border-radius: 16px;
+}
+.tema-moderno input::placeholder, .tema-moderno textarea::placeholder { color: #8c93a6 !important; }
+.tema-moderno input:not([type="checkbox"]):not([type="radio"]):focus,
+.tema-moderno select:focus,
+.tema-moderno textarea:focus { border-color: rgba(200, 255, 26, 0.6) !important; box-shadow: 0 0 0 3px rgba(200, 255, 26, 0.18) !important; }
+.tema-moderno select option { background-color: #141b2e; color: #f4f4f2; }
+.tema-moderno input[type="checkbox"], .tema-moderno input[type="radio"] { accent-color: var(--moderno-limao); }
+.tema-moderno .rounded-2xl { border-radius: 1.5rem; }
+.tema-moderno .rounded-xl { border-radius: 1rem; }
+.tema-moderno .text-slate-900, .tema-moderno .text-slate-800 { color: #f8fafc !important; }
+.tema-moderno .text-slate-700, .tema-moderno .text-slate-600 { color: #cbd5e1 !important; }
+.tema-moderno .text-slate-500, .tema-moderno .text-slate-400 { color: #8c93a6 !important; }
+.tema-moderno .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 </style>
     <style>
 /* ==========================================
@@ -316,7 +406,7 @@ body.dark-theme .pilula .pilula-texto,
   <div id="appLayout" class="hidden min-h-screen flex flex-col w-full">
 
     <!-- TOPO AZUL-MARINHO (bg-black text-white pb-7) -->
-    <header class="bg-black text-white pt-3 pb-8 px-4 sm:px-6 shadow-md relative z-30">
+    <header class="bg-transparent text-white pt-3 pb-8 px-4 sm:px-6 relative z-30">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
         
         <!-- Esquerda: Avatar + Dropdown -->
@@ -1586,13 +1676,13 @@ body.dark-theme .pilula .pilula-texto,
       const iconSol = document.getElementById("iconTemaSol");
 
       if (tema === "dark") {
-        document.documentElement.classList.add("dark");
+        document.documentElement.classList.add("dark", "tema-moderno");
         document.body.classList.add("dark");
         if (meta) meta.setAttribute("content", "#000000");
         if (iconLua) iconLua.classList.add("hidden");
         if (iconSol) iconSol.classList.remove("hidden");
       } else {
-        document.documentElement.classList.remove("dark");
+        document.documentElement.classList.remove("dark", "tema-moderno");
         document.body.classList.remove("dark");
         if (meta) meta.setAttribute("content", "#000000");
         if (iconSol) iconSol.classList.add("hidden");
@@ -2660,7 +2750,7 @@ body.dark-theme .pilula .pilula-texto,
   // Tela cheia de versão nova: compara APP_VERSION com o version.json do servidor (a cada 5 min e ao voltar ao app)
   // e, na primeira abertura de uma versão nova, mostra o que mudou. Ao subir versão: troque APP_VERSION e edite version.json.
   (function () {
-    var APP_VERSION = '1.4.0';
+    var APP_VERSION = '1.5.0';
     // o rótulo do menu mostra sempre a mesma versão do app (não um texto fixo)
     document.querySelectorAll('[data-app-version]').forEach(function (el) { el.textContent = 'v' + APP_VERSION; });
     var VISTA = 'jud_versao_vista';

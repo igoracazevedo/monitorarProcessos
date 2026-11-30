@@ -1,6 +1,14 @@
 {
-  "versao": "1.4.0",
+  "versao": "1.5.0",
   "novidades": [
+    {
+      "versao": "1.5.0",
+      "data": "2026-11-30",
+      "itens": [
+        "Novo visual: fundo azul-noite com cartões de vidro e destaque verde-limão, no mesmo padrão do Acompanhamento SC (no modo escuro).",
+        "Fonte Manrope e cabeçalho mais limpo. Nada muda no funcionamento."
+      ]
+    },
     {
       "versao": "1.4.0",
       "data": "2026-11-30",
