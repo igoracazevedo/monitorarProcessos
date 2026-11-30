@@ -1,6 +1,16 @@
 {
-  "versao": "1.2.0",
+  "versao": "1.3.0",
   "novidades": [
+    {
+      "versao": "1.3.0",
+      "data": "2026-11-30",
+      "itens": [
+        "A sincronização com o DataJud roda em segundo plano: você pode usar o sistema enquanto ela trabalha, e a barra de progresso fica no rodapé (pode ser recolhida com ✕).",
+        "Quando o DataJud está ocupado (erro 429 ou 504), o app tenta de novo com espera crescente, tanto na sincronização geral quanto na atualização de um processo.",
+        "Topo sem o botão de olho, a lupa e a ajuda; o botão Todos dos períodos fica destacado como o Mês Atual; as seções começam recolhidas e o app lembra a última empresa consultada.",
+        "O menu mostra a versão real do app."
+      ]
+    },
     {
       "versao": "1.2.0",
       "data": "2026-11-15",
