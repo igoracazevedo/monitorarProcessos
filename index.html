@@ -2339,10 +2339,43 @@ body.dark-theme .pilula .pilula-texto,
       }
     }
 
+    // Painel de andamento da atualização de UM processo: o mesmo painel da atualização geral
+    let painelIndividualAberto = false;
+    function abrirPainelProcesso(numero, apelido, tribunal) {
+      if (syncRodando) return; // a sincronização geral está usando o painel
+      painelIndividualAberto = true;
+      document.getElementById("syncModal").classList.remove("hidden");
+      document.getElementById("syncStatusSubtitle").innerText = `${apelido || "Processo"} · ${numero}`;
+      const b = document.getElementById("btnConcluirSync");
+      b.disabled = true;
+      b.className = "px-4 py-2 bg-slate-300 dark:bg-slate-800 text-slate-500 rounded-xl text-xs font-semibold cursor-not-allowed";
+      document.getElementById("syncLogBox").innerHTML = "";
+      setProgressoProcesso(10, "Consultando DataJud (CNJ)...");
+      adicionarLogSync(`Atualizando ${numero}${tribunal ? ` · tribunal ${tribunal}` : " · tribunal pelo número CNJ"}`, "info");
+    }
+    function setProgressoProcesso(pct, texto) {
+      if (!painelIndividualAberto) return;
+      document.getElementById("syncProgressBar").style.width = `${pct}%`;
+      document.getElementById("syncPercentText").innerText = `${pct}%`;
+      document.getElementById("syncProgressText").innerText = texto;
+    }
+    function concluirPainelProcesso(ok, mensagem) {
+      if (!painelIndividualAberto) return;
+      setProgressoProcesso(100, ok ? "Concluído" : "Erro");
+      adicionarLogSync(ok ? `✓ ${mensagem}` : `✗ ${mensagem}`, ok ? "success" : "error");
+      document.getElementById("syncStatusSubtitle").innerText = ok ? "Atualização concluída" : "Atualização com erro";
+      const b = document.getElementById("btnConcluirSync");
+      b.disabled = false;
+      b.className = "px-5 py-2 bg-[#ff6200] hover:bg-[#ec7000] text-white rounded-xl text-xs font-bold transition";
+      painelIndividualAberto = false;
+    }
+
     async function sincronizarProcessoIndividual(numProcesso, tribunal) {
       const cleanId = String(numProcesso).replace(/\D/g, '');
       const btn = document.getElementById(`btn-sync-${cleanId}`);
       if (btn) btn.innerText = "Buscando...";
+      const apelidoProcesso = (processosData.find(x => x.processo === numProcesso) || {}).apelido;
+      abrirPainelProcesso(numProcesso, apelidoProcesso, tribunal);
 
       try {
         const baseUrl = API_URL.replace(/\/+$/, '');
@@ -2351,6 +2384,7 @@ body.dark-theme .pilula .pilula-texto,
         // mesmas novas tentativas da sincronização geral (o DataJud devolve 429 quando está ocupado)
         const res = await consultarComTentativas(endpoint, numProcesso, tribunal, (s, n) => {
           if (btn) btn.innerText = `DataJud ocupado · nova tentativa (${n}) em ${s}s`;
+          setProgressoProcesso(25, `DataJud ocupado · nova tentativa (${n}) em ${s}s`);
         });
 
         if (!res.ok) {
@@ -2384,6 +2418,8 @@ body.dark-theme .pilula .pilula-texto,
           }
 
           registrarAtualizacao({ processo: numProcesso, apelido: (processosData.find(x => x.processo === numProcesso) || {}).apelido, origem: "Individual", ok: true, ultimaMovData, ultimaMovNome: dadosProcesso.movimentos?.[0]?.nome });
+          setProgressoProcesso(80, "Gravando no Supabase...");
+          concluirPainelProcesso(true, `Atualizado · ${dadosProcesso.movimentos?.length || 0} movimentações · última: ${ultimaMovData ? formatarDataHora(ultimaMovData) : "—"}${dadosProcesso.movimentos?.[0]?.nome ? " — " + dadosProcesso.movimentos[0].nome : ""}`);
           exibirToast(`Processo ${numProcesso} atualizado com sucesso!`);
           await carregarProcessos();
         } else {
@@ -2391,11 +2427,13 @@ body.dark-theme .pilula .pilula-texto,
             ultima_verificacao: new Date().toISOString()
           }).catch(() => {});
           registrarAtualizacao({ processo: numProcesso, apelido: (processosData.find(x => x.processo === numProcesso) || {}).apelido, origem: "Individual", ok: false, mensagem: json.mensagem || "Não localizado no DataJud" });
+          concluirPainelProcesso(false, json.mensagem || "Não localizado no DataJud para este tribunal.");
           exibirToast(json.mensagem || "Não localizado no DataJud para este tribunal.", "erro");
           await carregarProcessos();
         }
       } catch (e) {
         registrarAtualizacao({ processo: numProcesso, apelido: (processosData.find(x => x.processo === numProcesso) || {}).apelido, origem: "Individual", ok: false, mensagem: e.message });
+        concluirPainelProcesso(false, e.message);
         alert("Erro ao consultar DataJud: " + e.message);
       } finally {
         if (btn) btn.innerText = "⚡ Atualizar";
@@ -2853,7 +2891,7 @@ body.dark-theme .pilula .pilula-texto,
   // Tela cheia de versão nova: compara APP_VERSION com o version.json do servidor (a cada 5 min e ao voltar ao app)
   // e, na primeira abertura de uma versão nova, mostra o que mudou. Ao subir versão: troque APP_VERSION e edite version.json.
   (function () {
-    var APP_VERSION = '1.7.1';
+    var APP_VERSION = '1.7.2';
     // o rótulo do menu mostra sempre a mesma versão do app (não um texto fixo)
     document.querySelectorAll('[data-app-version]').forEach(function (el) { el.textContent = 'v' + APP_VERSION; });
     var VISTA = 'jud_versao_vista';

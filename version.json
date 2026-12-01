@@ -1,6 +1,13 @@
 {
-  "versao": "1.7.1",
+  "versao": "1.7.2",
   "novidades": [
+    {
+      "versao": "1.7.2",
+      "data": "2026-12-01",
+      "itens": [
+        "A atualização de um processo agora abre o mesmo painel da atualização geral, com barra de progresso, log de cada etapa e a contagem das novas tentativas."
+      ]
+    },
     {
       "versao": "1.7.1",
       "data": "2026-12-01",
