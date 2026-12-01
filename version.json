@@ -1,6 +1,13 @@
 {
-  "versao": "1.7.2",
+  "versao": "1.7.3",
   "novidades": [
+    {
+      "versao": "1.7.3",
+      "data": "2026-12-01",
+      "itens": [
+        "Corrigido: os favoritos não eram lidos de volta ao abrir o app, então a lista aparecia vazia e o próximo favorito sobrescrevia os anteriores."
+      ]
+    },
     {
       "versao": "1.7.2",
       "data": "2026-12-01",

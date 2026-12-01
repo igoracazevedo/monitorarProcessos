@@ -1104,7 +1104,7 @@ body.dark-theme .pilula .pilula-texto,
     const gruposAbertos = new Set(); // seções (tipos) que você abriu; começam recolhidas
     const cardsAbertos = new Set(); // processos expandidos (continuam abertos ao favoritar)
     let favoritosRecolhidos = false;
-    let favoritosSet = carregarFavoritos();
+    let favoritosSet = new Set(); // preenchido logo abaixo, depois que FAV_KEY existe
     let logoTempBase64 = "";
 
     // Estado Global de Autenticação
@@ -2084,6 +2084,7 @@ body.dark-theme .pilula .pilula-texto,
 
     // ===== Favoritos (⭐): ficam neste navegador, pelo número do processo =====
     const FAV_KEY = "jud_favoritos";
+    favoritosSet = carregarFavoritos();
     function carregarFavoritos() {
       try {
         const arr = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
@@ -2891,7 +2892,7 @@ body.dark-theme .pilula .pilula-texto,
   // Tela cheia de versão nova: compara APP_VERSION com o version.json do servidor (a cada 5 min e ao voltar ao app)
   // e, na primeira abertura de uma versão nova, mostra o que mudou. Ao subir versão: troque APP_VERSION e edite version.json.
   (function () {
-    var APP_VERSION = '1.7.2';
+    var APP_VERSION = '1.7.3';
     // o rótulo do menu mostra sempre a mesma versão do app (não um texto fixo)
     document.querySelectorAll('[data-app-version]').forEach(function (el) { el.textContent = 'v' + APP_VERSION; });
     var VISTA = 'jud_versao_vista';
