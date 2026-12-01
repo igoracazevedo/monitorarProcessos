@@ -27,25 +27,33 @@ export default async function handler(req, res) {
 
     const numLimpo = String(processo).replace(/\D/g, "");
     
-    // Mapeamento automático de tribunal pelo CNJ
-    let trib = (tribunalHint || "").toLowerCase().trim();
-    if (!trib && numLimpo.length >= 20) {
+    // O tribunal sai SEMPRE do número CNJ (segmento = dígito 14, tribunal = dígitos 15-16).
+    // A dica vinda do app (ex.: "TJ-10") só entra se o CNJ não puder ser lido: ela pode estar em formato errado
+    // e o DataJud responde 401 para um índice inexistente (ex.: api_publica_tj-10).
+    const TJS_POR_CODIGO = {
+      "01": "tjac", "02": "tjal", "03": "tjap", "04": "tjam", "05": "tjba", "06": "tjce", "07": "tjdft",
+      "08": "tjes", "09": "tjgo", "10": "tjma", "11": "tjmt", "12": "tjms", "13": "tjmg", "14": "tjpa",
+      "15": "tjpb", "16": "tjpr", "17": "tjpe", "18": "tjpi", "19": "tjrj", "20": "tjrn", "21": "tjrs",
+      "22": "tjro", "23": "tjrr", "24": "tjsc", "25": "tjse", "26": "tjsp", "27": "tjto"
+    };
+    let trib = "";
+    if (numLimpo.length === 20) {
       const j = numLimpo.substring(13, 14);
       const tr = numLimpo.substring(14, 16);
-      if (j === "8") {
-        const tjs = { "06": "tjce", "26": "tjsp", "13": "tjmg", "19": "tjrj", "21": "tjrs", "16": "tjpr", "17": "tjpe", "05": "tjba" };
-        trib = tjs[tr] || `tj${tr}`;
-      } else if (j === "5") {
-        trib = `trt${parseInt(tr, 10)}`;
-      } else if (j === "4") {
-        trib = `trf${parseInt(tr, 10)}`;
-      } else if (j === "3") {
-        trib = "stj";
-      } else if (j === "1") {
-        trib = "stf";
-      }
+      if (j === "8") trib = TJS_POR_CODIGO[tr] || "";
+      else if (j === "5") trib = `trt${parseInt(tr, 10)}`;
+      else if (j === "4") trib = `trf${parseInt(tr, 10)}`;
+      else if (j === "3") trib = "stj";
+      else if (j === "1") trib = "stf";
+      else if (j === "6") trib = `tre-${tr}`;
     }
-    if (!trib) trib = "tjce";
+    if (!trib) {
+      const dica = String(tribunalHint || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (/^(tj[a-z]{2,4}|trt\d{1,2}|trf\d{1}|stj|stf|tst|tre[a-z]{2})$/.test(dica)) trib = dica;
+    }
+    if (!trib) {
+      return res.status(400).json({ success: false, mensagem: "Tribunal não identificado pelo número CNJ." });
+    }
 
     const datajudUrl = `https://api-publica.datajud.cnj.jus.br/api_publica_${trib}/_search`;
     const datajudResp = await fetch(datajudUrl, {
@@ -62,7 +70,7 @@ export default async function handler(req, res) {
     if (!datajudResp.ok) {
       return res.status(datajudResp.status).json({
         success: false,
-        mensagem: `Erro DataJud [${datajudResp.status}]`
+        mensagem: `Erro DataJud [${datajudResp.status}] (índice api_publica_${trib})`
       });
     }
 

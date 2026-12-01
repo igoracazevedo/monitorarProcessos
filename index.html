@@ -459,6 +459,13 @@ body.dark-theme .pilula .pilula-texto,
                 <span>Usuários Liberados (Admin)</span>
               </button>
 
+              <!-- Log de atualizações -->
+              <button onclick="abrirLogAtualizacoes();"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition text-left">
+                <span class="text-sm">📜</span>
+                <span>Últimas atualizações</span>
+              </button>
+
               <!-- Gerenciar Empresas -->
               <button onclick="openEmpresaModal(); fecharUserDropdown();" 
                 class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition text-left">
@@ -2345,7 +2352,8 @@ body.dark-theme .pilula .pilula-texto,
         const res = await consultarComTentativas(endpoint, numProcesso, tribunal);
 
         if (!res.ok) {
-          throw new Error(res.status === 429 ? "DataJud ocupado (429). Tente de novo em um minuto." : `Falha na API [${res.status}]`);
+          const corpo = await res.json().catch(() => ({}));
+          throw new Error(res.status === 429 ? "DataJud ocupado (429). Tente de novo em um minuto." : (corpo.mensagem || `Falha na API [${res.status}]`));
         }
 
         const json = await res.json();
@@ -2373,16 +2381,19 @@ body.dark-theme .pilula .pilula-texto,
             await supabaseRequest("ju_movimentacoes", "POST", batch, { "Prefer": "resolution=merge-duplicates" }).catch(() => {});
           }
 
+          registrarAtualizacao({ processo: numProcesso, apelido: (processosData.find(x => x.processo === numProcesso) || {}).apelido, origem: "Individual", ok: true, ultimaMovData, ultimaMovNome: dadosProcesso.movimentos?.[0]?.nome });
           exibirToast(`Processo ${numProcesso} atualizado com sucesso!`);
           await carregarProcessos();
         } else {
           await supabaseRequest(`ju_processos?processo=eq.${encodeURIComponent(numProcesso)}`, "PATCH", {
             ultima_verificacao: new Date().toISOString()
           }).catch(() => {});
+          registrarAtualizacao({ processo: numProcesso, apelido: (processosData.find(x => x.processo === numProcesso) || {}).apelido, origem: "Individual", ok: false, mensagem: json.mensagem || "Não localizado no DataJud" });
           exibirToast(json.mensagem || "Não localizado no DataJud para este tribunal.", "erro");
           await carregarProcessos();
         }
       } catch (e) {
+        registrarAtualizacao({ processo: numProcesso, apelido: (processosData.find(x => x.processo === numProcesso) || {}).apelido, origem: "Individual", ok: false, mensagem: e.message });
         alert("Erro ao consultar DataJud: " + e.message);
       } finally {
         if (btn) btn.innerText = "⚡ Atualizar";
@@ -2431,6 +2442,77 @@ body.dark-theme .pilula .pilula-texto,
     }
 
     const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    // ===== Log das atualizações (individual e geral): guardado neste navegador =====
+    const LOG_ATUALIZACOES_KEY = "jud_log_atualizacoes";
+    function carregarLogAtualizacoes() {
+      try {
+        const a = JSON.parse(localStorage.getItem(LOG_ATUALIZACOES_KEY) || "[]");
+        return Array.isArray(a) ? a : [];
+      } catch (e) { return []; }
+    }
+    function registrarAtualizacao({ processo, apelido, origem, ok, mensagem, ultimaMovData, ultimaMovNome }) {
+      const entrada = {
+        quando: new Date().toISOString(),
+        processo: String(processo),
+        apelido: apelido || "",
+        origem,
+        ok: !!ok,
+        mensagem: mensagem || "",
+        ultimaMovData: ultimaMovData || null,
+        ultimaMovNome: ultimaMovNome || null
+      };
+      try {
+        const lista = carregarLogAtualizacoes();
+        lista.unshift(entrada);
+        localStorage.setItem(LOG_ATUALIZACOES_KEY, JSON.stringify(lista.slice(0, 300)));
+      } catch (e) {}
+    }
+    const escTxt = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    function abrirLogAtualizacoes() {
+      fecharUserDropdown && fecharUserDropdown();
+      document.getElementById("logAtualizacoesModal")?.remove();
+      const lista = carregarLogAtualizacoes();
+      const linhas = lista.length ? lista.map(e => {
+        const quando = new Date(e.quando).toLocaleString("pt-BR");
+        const mov = e.ultimaMovData
+          ? `${escTxt(formatarDataHora(e.ultimaMovData))} — ${escTxt(e.ultimaMovNome || "")}`
+          : "—";
+        const badge = e.ok
+          ? `<span class="font-bold text-emerald-600 dark:text-emerald-400">OK</span>`
+          : `<span class="font-bold text-rose-600 dark:text-rose-400">Erro</span><div class="text-[11px] text-rose-500">${escTxt(e.mensagem)}</div>`;
+        return `<tr class="border-t border-slate-200/80 dark:border-[#293548] align-top">
+          <td class="py-2 pr-3 whitespace-nowrap">${escTxt(quando)}</td>
+          <td class="py-2 pr-3"><div class="font-semibold">${escTxt(e.apelido || "Sem apelido")}</div><div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${escTxt(e.processo)}</div></td>
+          <td class="py-2 pr-3">${escTxt(e.origem)}</td>
+          <td class="py-2 pr-3">${badge}</td>
+          <td class="py-2">${mov}</td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="5" class="py-6 text-center text-slate-500 dark:text-slate-400">Nenhuma atualização registrada neste navegador ainda.</td></tr>`;
+
+      const ov = document.createElement("div");
+      ov.id = "logAtualizacoesModal";
+      ov.className = "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4";
+      ov.innerHTML = `
+        <div class="w-full max-w-4xl max-h-[85vh] flex flex-col rounded-3xl bg-white dark:bg-[#151f32] border border-slate-200/80 dark:border-[#293548] shadow-2xl p-5">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-extrabold text-slate-900 dark:text-white">📜 Últimas atualizações</h3>
+            <button onclick="document.getElementById('logAtualizacoesModal').remove()" class="text-slate-500 hover:text-slate-800 dark:hover:text-white text-lg leading-none px-1">✕</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Data em que cada processo foi atualizado e a última movimentação encontrada. Guardado neste navegador.</p>
+          <div class="overflow-auto flex-1 text-xs text-slate-700 dark:text-slate-200">
+            <table class="w-full text-left">
+              <thead class="text-[10px] uppercase text-slate-400">
+                <tr><th class="pb-2 pr-3">Atualizado em</th><th class="pb-2 pr-3">Processo</th><th class="pb-2 pr-3">Origem</th><th class="pb-2 pr-3">Resultado</th><th class="pb-2">Última movimentação</th></tr>
+              </thead>
+              <tbody>${linhas}</tbody>
+            </table>
+          </div>
+        </div>`;
+      ov.addEventListener("click", (ev) => { if (ev.target === ov) ov.remove(); });
+      document.body.appendChild(ov);
+    }
 
     // Consulta com novas tentativas quando o DataJud recusa por excesso de pedidos (429) ou demora (504)
     async function consultarComTentativas(endpoint, num, trib) {
@@ -2520,16 +2602,19 @@ body.dark-theme .pilula .pilula-texto,
             }
 
             sucessos++;
+            registrarAtualizacao({ processo: num, apelido: p.apelido, origem: "Geral", ok: true, ultimaMovData, ultimaMovNome: dadosProcesso.movimentos?.[0]?.nome });
             adicionarLogSync(`✓ ${num}: Atualizado (${dadosProcesso.movimentos?.length || 0} movs)`, "success");
           } else {
             await supabaseRequest(`ju_processos?processo=eq.${encodeURIComponent(num)}`, "PATCH", {
               ultima_verificacao: agoraIso
             }).catch(() => {});
             falhas++;
+            registrarAtualizacao({ processo: num, apelido: p.apelido, origem: "Geral", ok: false, mensagem: json.mensagem || `Erro DataJud [${res.status}]` });
             adicionarLogSync(`⚠ ${num}: ${json.mensagem || `Erro DataJud [${res.status}]`}`, "warn");
           }
         } catch (err) {
           falhas++;
+          registrarAtualizacao({ processo: num, apelido: p.apelido, origem: "Geral", ok: false, mensagem: err.message });
           adicionarLogSync(`✗ ${num}: Erro (${err.message})`, "error");
         }
 
@@ -2761,7 +2846,7 @@ body.dark-theme .pilula .pilula-texto,
   // Tela cheia de versão nova: compara APP_VERSION com o version.json do servidor (a cada 5 min e ao voltar ao app)
   // e, na primeira abertura de uma versão nova, mostra o que mudou. Ao subir versão: troque APP_VERSION e edite version.json.
   (function () {
-    var APP_VERSION = '1.6.1';
+    var APP_VERSION = '1.7.0';
     // o rótulo do menu mostra sempre a mesma versão do app (não um texto fixo)
     document.querySelectorAll('[data-app-version]').forEach(function (el) { el.textContent = 'v' + APP_VERSION; });
     var VISTA = 'jud_versao_vista';

@@ -1,6 +1,14 @@
 {
-  "versao": "1.6.1",
+  "versao": "1.7.0",
   "novidades": [
+    {
+      "versao": "1.7.0",
+      "data": "2026-12-01",
+      "itens": [
+        "Corrigido o erro 401 ao atualizar um processo: o tribunal agora vem sempre do número CNJ (ex.: TJ-10 virou TJMA). Vale para a atualização individual e a geral.",
+        "Novo menu 'Últimas atualizações': mostra a data de cada atualização e a última movimentação encontrada."
+      ]
+    },
     {
       "versao": "1.6.1",
       "data": "2026-11-30",
