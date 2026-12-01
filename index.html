@@ -2349,7 +2349,9 @@ body.dark-theme .pilula .pilula-texto,
         const endpoint = baseUrl.endsWith("/api") ? `${baseUrl}/consultar` : baseUrl;
 
         // mesmas novas tentativas da sincronização geral (o DataJud devolve 429 quando está ocupado)
-        const res = await consultarComTentativas(endpoint, numProcesso, tribunal);
+        const res = await consultarComTentativas(endpoint, numProcesso, tribunal, (s, n) => {
+          if (btn) btn.innerText = `DataJud ocupado · nova tentativa (${n}) em ${s}s`;
+        });
 
         if (!res.ok) {
           const corpo = await res.json().catch(() => ({}));
@@ -2515,8 +2517,9 @@ body.dark-theme .pilula .pilula-texto,
     }
 
     // Consulta com novas tentativas quando o DataJud recusa por excesso de pedidos (429) ou demora (504)
-    async function consultarComTentativas(endpoint, num, trib) {
-      const esperas = [4000, 8000, 16000, 30000];
+    // aoEsperar(segundosRestantes, numeroDaTentativa) é opcional: mostra a contagem na tela
+    async function consultarComTentativas(endpoint, num, trib, aoEsperar) {
+      const esperas = [5000, 10000, 20000, 30000, 45000, 60000]; // ~2 min de paciência com o DataJud
       for (let tentativa = 0; ; tentativa++) {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -2524,8 +2527,12 @@ body.dark-theme .pilula .pilula-texto,
           body: JSON.stringify({ action: "consultar_datajud", processo: num, tribunal: trib })
         });
         if ((res.status === 429 || res.status === 504) && tentativa < esperas.length) {
-          adicionarLogSync(`↻ ${num}: DataJud ocupado (${res.status}), tentando de novo em ${esperas[tentativa] / 1000} s`, "warn");
-          await pausa(esperas[tentativa]);
+          const segundos = esperas[tentativa] / 1000;
+          adicionarLogSync(`↻ ${num}: DataJud ocupado (${res.status}), tentando de novo em ${segundos} s`, "warn");
+          for (let restante = segundos; restante > 0; restante--) {
+            if (aoEsperar) aoEsperar(restante, tentativa + 1);
+            await pausa(1000);
+          }
           continue;
         }
         return res;
@@ -2846,7 +2853,7 @@ body.dark-theme .pilula .pilula-texto,
   // Tela cheia de versão nova: compara APP_VERSION com o version.json do servidor (a cada 5 min e ao voltar ao app)
   // e, na primeira abertura de uma versão nova, mostra o que mudou. Ao subir versão: troque APP_VERSION e edite version.json.
   (function () {
-    var APP_VERSION = '1.7.0';
+    var APP_VERSION = '1.7.1';
     // o rótulo do menu mostra sempre a mesma versão do app (não um texto fixo)
     document.querySelectorAll('[data-app-version]').forEach(function (el) { el.textContent = 'v' + APP_VERSION; });
     var VISTA = 'jud_versao_vista';

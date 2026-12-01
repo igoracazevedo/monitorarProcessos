@@ -1,6 +1,13 @@
 {
-  "versao": "1.7.0",
+  "versao": "1.7.1",
   "novidades": [
+    {
+      "versao": "1.7.1",
+      "data": "2026-12-01",
+      "itens": [
+        "Atualização individual aguenta mais o DataJud ocupado (429): espera até cerca de 2 minutos entre tentativas, com a contagem no botão Atualizar."
+      ]
+    },
     {
       "versao": "1.7.0",
       "data": "2026-12-01",
