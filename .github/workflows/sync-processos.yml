@@ -25,7 +25,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://kslmyvlewsmjnrhwklfd.supabase.co' }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY || 'sb_publishable_WjgE2b2iKdZrRopbQieW3A_Cr9R9pGB' }}
-          DATAJUD_API_KEY: ${{ secrets.DATAJUD_API_KEY || 'cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==' }}
+          DATAJUD_API_KEY: ${{ secrets.DATAJUD_API_KEY || 'TXpyMllLSUJIOW84aDU4bldtY2M6ZnQxaTN0WkxRcENaanQzWU9aRGw2dw==' }}
           PYTHONUNBUFFERED: "1"
         run: |
           echo "Iniciando sincronização automática dos processos com DataJud e Supabase..."

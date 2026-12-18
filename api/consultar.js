@@ -1,7 +1,7 @@
 // Vercel Serverless Function - Proxy Oficial DataJud CNJ
 // A chave vem da variável DATAJUD_API_KEY (Vercel). A chave pública vigente está na wiki do CNJ
 // (https://datajud-wiki.cnj.jus.br/api-publica/acesso) e pode mudar; por isso a reserva abaixo é só para não parar.
-const CHAVE_PUBLICA_PADRAO = "cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==";
+const CHAVE_PUBLICA_PADRAO = "TXpyMllLSUJIOW84aDU4bldtY2M6ZnQxaTN0WkxRcENaanQzWU9aRGw2dw==";
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");

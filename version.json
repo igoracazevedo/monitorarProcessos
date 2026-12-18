@@ -1,6 +1,13 @@
 {
-  "versao": "1.7.3",
+  "versao": "1.7.4",
   "novidades": [
+    {
+      "versao": "1.7.4",
+      "data": "2026-12-18",
+      "itens": [
+        "Corrigido: erro 401 do DataJud ao atualizar processos. A chave pública foi trocada pela vigente publicada na wiki do CNJ."
+      ]
+    },
     {
       "versao": "1.7.3",
       "data": "2026-12-01",
